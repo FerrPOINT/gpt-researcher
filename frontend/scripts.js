@@ -1004,12 +1004,8 @@ const GPTResearcher = (() => {
       }
 
       const task = document.getElementById('task').value
-      const report_type = document.querySelector(
-        'select[name="report_type"]'
-      ).value
-      const report_source = document.querySelector(
-        'select[name="report_source"]'
-      ).value
+      const report_type = document.querySelector('[name="report_type"]').value
+      const report_source = document.querySelector('[name="report_source"]').value
       const tone = document.querySelector('select[name="tone"]').value
       const agent = document.querySelector('input[name="agent"]:checked').value
       let source_urls = tags
@@ -1018,7 +1014,7 @@ const GPTResearcher = (() => {
         source_urls = source_urls.slice(0, source_urls.length - 1)
       }
 
-      const query_domains_str = document.querySelector('input[name="query_domains"]').value
+      const query_domains_str = document.querySelector('input[name="query_domains"]')?.value
       let query_domains = []
       if (query_domains_str) {
         query_domains = query_domains_str.split(',')
@@ -1034,7 +1030,7 @@ const GPTResearcher = (() => {
         tone: tone,
         agent: agent,
         query_domains: query_domains,
-        max_search_results: parseInt(document.getElementById('maxSearchResults').value, 10) || 5,
+        max_search_results: parseInt(document.getElementById('maxSearchResults')?.value, 10) || 5,
       }
 
       // Add MCP configuration if enabled

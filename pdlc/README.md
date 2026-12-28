@@ -1,0 +1,39 @@
+# GPT Researcher в PDLC
+
+Базовый сценарий PDLC-TASK-142 использует штатный веб-интерфейс FastAPI из
+GPT Researcher v3.9.1. Приложение размещается по адресу `/research/` и создаёт
+отчёты по публичным веб-источникам. Base SSR поставляет общую шапку и селектор.
+Central Auth подтверждает вход и допуск к приложению. Отчёты и их файлы доступны
+допущенным пользователям общей студии.
+
+## Установка
+
+Соберите `pdlc/Dockerfile` из проверенного коммита, передав его SHA в
+`SOURCE_REVISION`. Dockerfile экспортирует Base SSR из зафиксированной
+ревизии и устанавливает Python-зависимости из `pdlc/requirements.lock`.
+
+| Параметр | Назначение |
+| --- | --- |
+| `PDLC_PUBLIC_ORIGIN` | Внешний HTTPS origin приложения |
+| `PDLC_AUTH_ISSUER` | Публичный issuer Central Auth |
+| `PDLC_AUTH_INTERNAL_ORIGIN` | Внутренний HTTP origin Central Auth |
+| `PDLC_ADMIN_INTERNAL_ORIGIN` | Внутренний HTTP origin каталога Admin |
+| `OPENAI_BASE_URL` | Внутренний OpenAI-compatible endpoint AI Hub с `/v1` |
+| `OPENAI_API_KEY` | Ключ отдельного клиента AI Hub из хранилища секретов |
+| `FAST_LLM`, `SMART_LLM`, `STRATEGIC_LLM` | Выбранный профиль в формате `openai:<slug>` |
+| `RETRIEVER` | `duckduckgo` в upstream, веб-поиск через DDGS |
+| `CONTEXT_FILTER` | `keyword` для локального ранжирования без внешнего сервиса |
+
+OIDC client и application key используют имя `gpt-researcher`. Зарегистрируйте
+полный callback `<PDLC_PUBLIC_ORIGIN>/research/sso/callback`. Включите приложение
+в каталог Admin с `ui.render` и `health.read`. Проксируйте `/research/*` с
+сохранением пути и поддержкой WebSocket. Внутренний probe использует `GET /health`.
+Контейнер пишет файлы отчётов в `/app/outputs`. Подключите том в эту директорию.
+
+## Проверка
+
+На стенде откройте приложение из селектора PDLC. Задайте тему про публичный
+источник и проверьте ход исследования, отчёт, открытие ссылок и скачивание
+Markdown. Без допуска страница, результаты и WebSocket должны отклонять
+запрос. После обновления сопоставьте SHA, digest запущенного образа и
+публичный адрес, затем повторите сценарий в браузере.

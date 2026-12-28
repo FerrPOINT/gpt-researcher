@@ -1,0 +1,30 @@
+{% extends "index.html" %}
+{% import "macros.html" as ui %}
+
+{% block platform_head %}
+    <link rel="stylesheet" href="{{ mount }}/base/base-ui.css">
+    <link rel="stylesheet" href="{{ mount }}/site/pdlc.css">
+    <script src="{{ mount }}/base/theme-preference.js"></script>
+    <script src="{{ mount }}/base/base-ui.js" defer></script>
+{% endblock %}
+
+{% block platform_header %}
+    <header class="platform-header gptr-platform-header" data-platform-header>
+        <div class="platform-header-leading">{{ ui.platform_mark() }}</div>
+        <div class="platform-header-services">
+            {% call ui.service_switcher("GPT Researcher") %}
+                {% for service in services %}
+                    {{ ui.service_switcher_item(service.key, service.label,
+                                                none if service.key == application else service.ui_url,
+                                                service.key == application, service.health) }}
+                {% endfor %}
+            {% endcall %}
+        </div>
+        <div class="platform-header-actions">
+            <span class="gptr-account">{{ user.name }}</span>
+            <form method="post" action="{{ mount }}/logout">
+                <button class="base-control base-button" data-variant="secondary" type="submit">Выйти</button>
+            </form>
+        </div>
+    </header>
+{% endblock %}
