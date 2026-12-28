@@ -94,6 +94,7 @@ class CentralAuth:
             "redirect_uri": self.origin + CALLBACK,
             "scope": "openid email profile",
             "state": state,
+            "nonce": secrets.token_urlsafe(32),
             "code_challenge": challenge.decode("ascii").rstrip("="),
             "code_challenge_method": "S256",
         })

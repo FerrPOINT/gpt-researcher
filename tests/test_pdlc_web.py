@@ -66,6 +66,8 @@ def start_login(browser):
     assert authorize.path == "/oidc/authorize"
     params = parse_qs(authorize.query)
     assert params["code_challenge_method"] == ["S256"]
+    assert len(params["nonce"][0]) == 43
+    assert params["nonce"] != params["state"]
     return {"state": params["state"][0], "code": "fixture-code"}
 
 
