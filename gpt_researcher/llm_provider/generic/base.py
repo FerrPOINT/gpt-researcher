@@ -18,6 +18,7 @@ from gpt_researcher.llm_provider.minimax import (
 
 _SUPPORTED_PROVIDERS = {
     "openai",
+    "pdlc_aihub",
     "anthropic",
     "azure_openai",
     "cohere",
@@ -232,6 +233,16 @@ class GenericLLMProvider:
             kwargs.setdefault("stream_usage", True)
 
             llm = ChatOpenAI(**kwargs)
+        elif provider == "pdlc_aihub":
+            _check_pkg("langchain_openai")
+            from langchain_openai.chat_models.base import BaseChatOpenAI
+
+            # AI Hub's chat contract uses max_tokens for the output limit.
+            llm = BaseChatOpenAI(
+                openai_api_base=os.environ["OPENAI_BASE_URL"],
+                stream_usage=True,
+                **kwargs,
+            )
         elif provider == "anthropic":
             _check_pkg("langchain_anthropic")
             from langchain_anthropic import ChatAnthropic

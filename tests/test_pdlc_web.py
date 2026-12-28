@@ -7,6 +7,8 @@ import pytest
 from fastapi.testclient import TestClient
 from starlette.testclient import WebSocketDenialResponse
 
+from gpt_researcher.config.config import Config
+from gpt_researcher.llm_provider import GenericLLMProvider
 from pdlc import app as product
 
 
@@ -127,3 +129,20 @@ def test_logout_removes_product_binding(client):
     assert response.status_code == 303
     assert response.headers["location"] == ORIGIN + "/oidc/logout?client_id=gpt-researcher"
     assert browser.get("/research/outputs/report.md").status_code == 401
+
+
+@pytest.mark.parametrize("stream", [False, True])
+def test_ai_hub_chat_uses_the_current_output_limit(monkeypatch, stream):
+    monkeypatch.setenv("OPENAI_BASE_URL", "http://ai-hub:8191/v1")
+    monkeypatch.setenv("OPENAI_API_KEY", "ai-hub-fixture")
+    provider, model = Config.parse_llm("pdlc_aihub:app-test")
+    chat = GenericLLMProvider.from_provider(provider, model=model, max_tokens=300).llm
+    options = {"stream_options": {"include_usage": True}} if stream else {}
+    payload = chat._get_request_payload("Explain context managers", stream=stream, **options)
+    assert payload == {
+        "model": "app-test",
+        "messages": [{"role": "user", "content": "Explain context managers"}],
+        "stream": stream,
+        "max_tokens": 300,
+        **options,
+    }

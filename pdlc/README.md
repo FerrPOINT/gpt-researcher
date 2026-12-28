@@ -31,7 +31,7 @@ Dockerfile устанавливает Python-зависимости из `pdlc/r
 | `PDLC_ADMIN_INTERNAL_ORIGIN` | Внутренний HTTP origin каталога Admin |
 | `OPENAI_BASE_URL` | Внутренний OpenAI-compatible endpoint AI Hub с `/v1` |
 | `OPENAI_API_KEY` | Ключ отдельного клиента AI Hub из хранилища секретов |
-| `FAST_LLM`, `SMART_LLM`, `STRATEGIC_LLM` | Выбранный профиль в формате `openai:<slug>` |
+| `FAST_LLM`, `SMART_LLM`, `STRATEGIC_LLM` | Выбранный профиль AI Hub в формате `pdlc_aihub:<slug>` |
 | `RETRIEVER` | `duckduckgo` в upstream, веб-поиск через DDGS |
 | `CONTEXT_FILTER` | `keyword` для локального ранжирования без внешнего сервиса |
 
