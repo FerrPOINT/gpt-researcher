@@ -64,6 +64,9 @@ def client(monkeypatch, tmp_path):
 def start_login(browser):
     response = browser.get("/research/")
     assert response.status_code == 303
+    assert response.headers["location"] == "/research/login"
+    response = browser.get(response.headers["location"])
+    assert response.status_code == 303
     authorize = urlsplit(response.headers["location"])
     assert authorize.path == "/oidc/authorize"
     params = parse_qs(authorize.query)
@@ -129,6 +132,9 @@ def test_logout_removes_product_binding(client):
     assert response.status_code == 303
     assert response.headers["location"] == ORIGIN + "/oidc/logout?client_id=gpt-researcher"
     assert browser.get("/research/outputs/report.md").status_code == 401
+    after_logout = browser.get("/research/login?logged_out=1")
+    assert after_logout.status_code == 303
+    assert urlsplit(after_logout.headers["location"]).path == "/oidc/authorize"
 
 
 @pytest.mark.parametrize("stream", [False, True])

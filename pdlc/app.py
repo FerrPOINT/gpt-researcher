@@ -114,7 +114,7 @@ async def research(request: Request):
         admission = await auth.admit(request)
     except HTTPException as error:
         if error.status_code == 401:
-            return auth.begin()
+            return RedirectResponse(MOUNT + "/login", status_code=303)
         raise
     services = await catalog(auth, admission)
     if admission.deadline <= time.monotonic():
@@ -125,6 +125,11 @@ async def research(request: Request):
     return HTMLResponse(content, headers={
         "Content-Security-Policy": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'",
     })
+
+
+@app.get(MOUNT + "/login")
+async def login() -> RedirectResponse:
+    return app.state.auth.begin()
 
 
 @app.get(CALLBACK)
