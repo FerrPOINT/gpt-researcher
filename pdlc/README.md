@@ -8,9 +8,20 @@ Central Auth подтверждает вход и допуск к приложе
 
 ## Установка
 
-Соберите `pdlc/Dockerfile` из проверенного коммита, передав его SHA в
-`SOURCE_REVISION`. Dockerfile экспортирует Base SSR из зафиксированной
-ревизии и устанавливает Python-зависимости из `pdlc/requirements.lock`.
+Используйте checkout Base `88e2b6cacb4f304a508849404a5514d1b6542146`
+с подготовленными зависимостями UI. Из корня GPT Researcher экспортируйте
+пакет в каталог сборки и проверьте его содержимое штатным экспортёром.
+
+```sh
+node "$BASE/base-modules/ui/scripts/export-ssr.mjs" --out pdlc/base-ui
+node "$BASE/base-modules/ui/scripts/export-ssr.mjs" --out pdlc/base-ui --check
+docker build --platform linux/amd64 --file pdlc/Dockerfile \
+  --build-context base-ui=pdlc/base-ui \
+  --build-arg SOURCE_REVISION="$RESEARCHER_COMMIT" \
+  --tag "pdlc/gpt-researcher:$RESEARCHER_COMMIT" .
+```
+
+Dockerfile устанавливает Python-зависимости из `pdlc/requirements.lock`.
 
 | Параметр | Назначение |
 | --- | --- |
