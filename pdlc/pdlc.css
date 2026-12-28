@@ -1,0 +1,23 @@
+.gptr-pdlc .gptr-platform-header {
+    position: relative;
+    z-index: 110;
+}
+
+.gptr-pdlc .nav-buttons {
+    position: relative;
+    inset: auto;
+    justify-content: flex-end;
+    margin: 0.75rem 1rem;
+}
+
+.gptr-pdlc .gptr-account {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+    .gptr-pdlc .gptr-account {
+        display: none;
+    }
+}

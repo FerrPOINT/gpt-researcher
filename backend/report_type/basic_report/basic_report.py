@@ -1,4 +1,5 @@
 import hashlib
+import os
 import time
 from fastapi import WebSocket
 from typing import Any
@@ -71,5 +72,7 @@ class BasicReport:
 
     async def run(self):
         await self.gpt_researcher.conduct_research()
+        if os.environ.get("PDLC_PUBLIC_ORIGIN") and not self.gpt_researcher.get_research_context():
+            raise RuntimeError("Веб-поиск не вернул доступных источников. Отчёт не сформирован.")
         report = await self.gpt_researcher.write_report()
         return report

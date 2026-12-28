@@ -16,6 +16,7 @@ from contextlib import asynccontextmanager
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, JSONResponse, HTMLResponse
+from jinja2 import Environment, FileSystemLoader, select_autoescape
 from pydantic import BaseModel, ConfigDict
 
 # Add the parent directory to sys.path to make sure we can import from server
@@ -156,10 +157,8 @@ async def serve_frontend():
     if not os.path.exists(index_path):
         raise HTTPException(status_code=404, detail="Frontend index.html not found")
     
-    with open(index_path, "r", encoding="utf-8") as f:
-        content = f.read()
-    
-    return HTMLResponse(content=content)
+    templates = Environment(loader=FileSystemLoader(frontend_dir), autoescape=select_autoescape())
+    return HTMLResponse(templates.get_template("index.html").render())
 
 
 @app.get("/.well-known/agent-discovery.json")

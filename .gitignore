@@ -17,6 +17,7 @@ venv.bak/
 outputs/
 !frontend/nextjs/app/outputs/
 *.lock
+!/pdlc/requirements.lock
 dist/
 gpt_researcher.egg-info/
 
@@ -66,3 +67,4 @@ CURSOR_RULES.md
 
 # Local context filter benchmark inputs (scraped pages)
 /evals/context_filter/runs/
+/pdlc/base-ui/

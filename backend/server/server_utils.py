@@ -183,7 +183,7 @@ def unique_task_filename(task: str) -> str:
     suffix keeps every request's output files distinct.
     """
     base = sanitize_filename(f"task_{int(time.time())}_{task}")
-    return f"{base}_{uuid.uuid4().hex[:8]}"
+    return f"{base[:51]}_{uuid.uuid4().hex[:8]}"
 
 
 async def handle_start_command(websocket, data: str, manager):
@@ -442,7 +442,7 @@ async def cancel_running_task(task: asyncio.Task | None) -> str:
     return "Research is stopping. Some work is still finishing."
 
 
-async def handle_websocket_communication(websocket, manager):
+async def handle_websocket_communication(websocket, manager, accept_message=None):
     running_task: asyncio.Task | None = None
     # This loop is the socket's only reader, so plan feedback for the
     # multi agent HumanAgent is handed over through this queue.
@@ -456,14 +456,15 @@ async def handle_websocket_communication(websocket, manager):
                 logger.info("Task cancelled.")
                 raise
             except Exception as e:
-                logger.error(f"Error running task: {e}\n{traceback.format_exc()}")
+                message = describe_error(e)
+                logger.error("Error running task: %s", message)
                 if asyncio.current_task().cancelling():
                     return  # Cleanup failed after a stop; the run was not a failure :-)
                 await websocket.send_json(
                     {
                         "type": "logs",
                         "content": "error",
-                        "output": f"Error: {describe_error(e)}",
+                        "output": f"Error: {message}",
                     }
                 )
 
@@ -473,7 +474,10 @@ async def handle_websocket_communication(websocket, manager):
         while True:
             try:
                 data = await websocket.receive_text()
-                logger.info(f"Received WebSocket message: {data[:50]}..." if len(data) > 50 else data)
+                if accept_message is not None:
+                    data = await accept_message(data)
+                    if data is None:
+                        continue
                 
                 if data == "ping":
                     await websocket.send_text("pong")
@@ -526,6 +530,8 @@ async def handle_websocket_communication(websocket, manager):
                 # A closed tab or a new research run closing the old socket is a
                 # normal disconnect, not an error. Let the endpoint clean it up.
                 raise
+            except HTTPException:
+                raise
             except Exception as e:
                 logger.error(f"WebSocket error: {str(e)}\n{traceback.format_exc()}")
                 print(f"WebSocket error: {e}")
@@ -533,6 +539,7 @@ async def handle_websocket_communication(websocket, manager):
     finally:
         if running_task and not running_task.done():
             running_task.cancel()
+            await asyncio.wait({running_task}, timeout=STOP_TIMEOUT_SECONDS)
 
 def extract_command_data(json_data: Dict) -> tuple:
     return (

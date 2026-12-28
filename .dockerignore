@@ -1,4 +1,5 @@
 .git
+pdlc/base-ui/
 output/
 
 # Left in the checkout by local runs: reports, uploaded documents, logs, traces, saved chats
