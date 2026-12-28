@@ -1,6 +1,21 @@
+.gptr-pdlc {
+    padding-top: 0;
+}
+
 .gptr-pdlc .gptr-platform-header {
-    position: relative;
-    z-index: 110;
+    position: sticky;
+    top: 0;
+    z-index: 1010;
+}
+
+.gptr-pdlc .history-panel,
+.gptr-pdlc .websocket-panel {
+    top: var(--shell-header-height);
+    max-height: calc(100dvh - var(--shell-header-height));
+}
+
+.gptr-pdlc .history-panel {
+    height: calc(100dvh - var(--shell-header-height));
 }
 
 .gptr-pdlc .nav-buttons {
