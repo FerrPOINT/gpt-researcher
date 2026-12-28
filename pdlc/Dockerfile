@@ -1,6 +1,4 @@
 FROM python:3.14-slim-bookworm
-ARG SOURCE_REVISION
-ARG BASE_UI_REVISION=88e2b6cacb4f304a508849404a5514d1b6542146
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 HOME=/tmp
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates fonts-dejavu-core libpango-1.0-0 libpangoft2-1.0-0 \
@@ -18,6 +16,8 @@ COPY pdlc/app.py pdlc/auth.py pdlc/pdlc.css pdlc/
 COPY pdlc/templates/ pdlc/templates/
 COPY --from=base-ui / /app/pdlc/base-ui
 RUN install -d -o 1001 -g 1001 /app/outputs
+ARG SOURCE_REVISION
+ARG BASE_UI_REVISION=88e2b6cacb4f304a508849404a5514d1b6542146
 LABEL org.opencontainers.image.source=https://github.com/FerrPOINT/gpt-researcher \
       org.opencontainers.image.revision=$SOURCE_REVISION pdlc.base-ui.revision=$BASE_UI_REVISION
 USER 1001:1001
