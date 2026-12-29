@@ -116,11 +116,11 @@ async def research(request: Request):
         if error.status_code == 401:
             return RedirectResponse(MOUNT + "/login", status_code=303)
         raise
-    services = await catalog(auth, admission)
+    services, account = await asyncio.gather(catalog(auth, admission), auth.account_presentation(request, admission))
     if admission.deadline <= time.monotonic():
         raise HTTPException(503, "Срок подтверждения прав закончился. Обновите страницу.")
     content = templates.get_template("research.html").render(
-        mount=MOUNT, user=admission, services=services, application=APPLICATION,
+        mount=MOUNT, account=account, services=services, application=APPLICATION,
     )
     return HTMLResponse(content, headers={
         "Content-Security-Policy": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'",
