@@ -17,7 +17,7 @@ COPY pdlc/templates/ pdlc/templates/
 COPY --from=base-ui / /app/pdlc/base-ui
 RUN install -d -o 1001 -g 1001 /app/outputs
 ARG SOURCE_REVISION
-ARG BASE_UI_REVISION=d138d38ea6aa9462979c638fbc79b126765bd751
+ARG BASE_UI_REVISION=325d668afdc41f9790ea08e105929f5297f5d1fa
 LABEL org.opencontainers.image.source=https://github.com/FerrPOINT/gpt-researcher \
       org.opencontainers.image.revision=$SOURCE_REVISION pdlc.base-ui.revision=$BASE_UI_REVISION
 USER 1001:1001

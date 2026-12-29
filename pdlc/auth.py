@@ -212,6 +212,25 @@ class CentralAuth:
             raise HTTPException(401, "Срок входа истёк. Войдите через Central Auth.")
         return Admission(name, subject, frozenset(applications), admin, deadline)
 
+    async def account_presentation(self, connection: HTTPConnection, admission: Admission) -> dict | None:
+        session = self.sessions.get(connection.cookies.get(self.session_cookie, ""))
+        if not session or session.deadline <= time.monotonic():
+            return None
+        try:
+            response = await self.auth_call("GET", "/auth/v2/account/presentation", headers={
+                "Authorization": "Bearer " + session.token,
+            })
+            if response.status_code != 200:
+                return None
+            profile = response.json()
+            name, avatar = profile["display_name"], profile["avatar_png"]
+            if (profile["id"] != admission.subject or not isinstance(name, str) or not name.strip()
+                    or (avatar is not None and not isinstance(avatar, str))):
+                return None
+            return {"id": admission.subject, "name": name, "avatar_png": avatar}
+        except (HTTPException, KeyError, TypeError, ValueError):
+            return None
+
     def logout(self, connection: HTTPConnection) -> RedirectResponse:
         self.require_origin(connection)
         self.sessions.pop(connection.cookies.get(self.session_cookie, ""), None)

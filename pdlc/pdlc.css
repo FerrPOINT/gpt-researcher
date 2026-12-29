@@ -24,15 +24,3 @@
     justify-content: flex-end;
     margin: 0.75rem 1rem;
 }
-
-.gptr-pdlc .gptr-account {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-@media (max-width: 640px) {
-    .gptr-pdlc .gptr-account {
-        display: none;
-    }
-}

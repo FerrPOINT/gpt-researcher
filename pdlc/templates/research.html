@@ -5,13 +5,16 @@
     <link rel="stylesheet" href="{{ mount }}/base/base-ui.css">
     <link rel="stylesheet" href="{{ mount }}/site/pdlc.css">
     <script src="{{ mount }}/base/theme-preference.js"></script>
+    <script src="{{ mount }}/base/branding-bootstrap.js"></script>
+    <script>window.PdlcBranding.createBrandingRuntime({root:document.documentElement,configUrl:"/admin/api/v1/runtime/branding"});</script>
     <script src="{{ mount }}/base/base-ui.js" defer></script>
+    <script src="{{ mount }}/base/user-avatars.js" defer></script>
 {% endblock %}
 
 {% block platform_header %}
     <header class="platform-header gptr-platform-header" data-platform-header>
-        <div class="platform-header-leading">{{ ui.platform_mark() }}</div>
-        <div class="platform-header-services">
+        <div class="platform-header-leading" data-platform-header-slot="leading"><a href="{{ mount }}/" aria-label="PDLC GPT Researcher">{{ ui.platform_mark() }}</a></div>
+        <div class="platform-header-services" data-platform-header-slot="services">
             {% call ui.service_switcher("GPT Researcher") %}
                 {% for service in services %}
                     {{ ui.service_switcher_item(service.key, service.label,
@@ -20,11 +23,11 @@
                 {% endfor %}
             {% endcall %}
         </div>
-        <div class="platform-header-actions">
-            <span class="gptr-account">{{ user.name }}</span>
-            <form method="post" action="{{ mount }}/logout">
-                <button class="base-control base-button" data-variant="secondary" type="submit">Выйти</button>
-            </form>
+        <div class="platform-header-actions" data-platform-header-slot="actions">
+            {{ ui.account(logout=mount ~ '/logout', logout_method='post',
+                          account_name=account.name if account else 'Профиль недоступен',
+                          account_id=account.id if account else none,
+                          avatar_png=account.avatar_png if account else none, signed_in=true) }}
         </div>
     </header>
 {% endblock %}

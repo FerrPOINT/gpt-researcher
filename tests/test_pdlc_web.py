@@ -19,7 +19,7 @@ SUBJECT = "d9262257-3ca4-46da-a3fe-3f046821f77d"
 
 @pytest.fixture
 def client(monkeypatch, tmp_path):
-    claims = {"applications": ["gpt-researcher"], "available": True}
+    claims = {"applications": ["gpt-researcher"], "available": True, "presentation_id": SUBJECT}
 
     def owner(request):
         if request.url.path == "/oidc/token":
@@ -41,6 +41,11 @@ def client(monkeypatch, tmp_path):
                     "revision": 1, "enforced": True, "observed_at": now.isoformat(),
                     "expires_at": (now + timedelta(seconds=60)).isoformat(),
                 },
+            })
+        if request.url.path == "/auth/v2/account/presentation":
+            assert request.headers["authorization"] == "Bearer fixture-token"
+            return httpx.Response(200, json={
+                "id": claims["presentation_id"], "display_name": "Confirmed PDLC profile", "avatar_png": "eA==",
             })
         if request.url.path == "/api/v1/runtime/services":
             return httpx.Response(200, json={"services": [
@@ -90,6 +95,19 @@ def test_login_protects_report_and_uses_current_admission(client):
     assert 'data-platform-service="gpt-researcher"' in page.text
     assert 'data-platform-service="wiki"' not in page.text
     assert 'name="mcp_enabled"' not in page.text
+    assert 'branding-bootstrap.js' in page.text
+    assert '/admin/api/v1/runtime/branding' in page.text
+    assert 'user-avatars.js' in page.text
+    assert f'data-base-user-avatar="{SUBJECT}"' in page.text
+    assert 'Confirmed PDLC profile' in page.text
+    assert 'data:image/png;base64,eA==' in page.text
+    assert 'method="post" action="/research/logout"' in page.text
+    assert 'data-platform-header-slot="actions"' in page.text
+    claims["presentation_id"] = "different-subject"
+    unavailable = browser.get("/research/")
+    assert unavailable.status_code == 200
+    assert 'data-base-user-avatar=' not in unavailable.text
+    assert 'Профиль недоступен' in unavailable.text
     output = browser.get("/research/outputs/report.md")
     assert output.status_code == 200
     assert output.headers["content-disposition"].startswith("attachment")
