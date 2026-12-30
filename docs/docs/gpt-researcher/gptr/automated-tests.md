@@ -1,43 +1,25 @@
 # Automated Tests
 
-## Automated Testing with Github Actions
+For the PDLC fork, use [Forge](https://github.com/FerrPOINT/services-base/blob/main/docs/CI_CONVENTION.md) for checks on the exact GitHub source commit. The same test commands can be run locally in an isolated environment.
 
-This repository contains the code for the automated testing of the GPT-Researcher Repo using Github Actions. 
-
-The tests are triggered in a docker container which runs the tests via the `pytest` module.
-
-## Running the Tests
-
-You can run the tests:
-
-### Via a docker command
+Install the project's test extra and WeasyPrint system libraries. Warm the `o200k_base` and `cl100k_base` tiktoken caches before blocking network access. Run the package and ASGI import checks and the offline suite with Python 3.12, 3.13 and 3.14.
 
 ```bash
-docker-compose --profile test run --rm gpt-researcher-tests
+python -m pip install -e ".[test]"
+python -c 'import tiktoken; [tiktoken.get_encoding(name) for name in ("o200k_base", "cl100k_base")]'
+python -c 'from gpt_researcher import GPTResearcher; from backend.server.app import app'
+GPTR_BLOCK_NETWORK=1 python -m pytest tests/ --collect-only -q
+GPTR_BLOCK_NETWORK=1 python -m pytest tests/ --timeout=60 \
+  --deselect tests/test_researcher_logging.py \
+  --deselect tests/test_logging_output.py \
+  --deselect tests/test_mcp.py
+node --test tests/frontend/*.cjs tests/frontend/*.mjs
 ```
 
-### Via a Github Action
+When plugin manifests or skills change, include the Codex plugin quality gate, with a minimum score of 80 and failure on high-severity findings. Include the cost-analysis checks for changes to model pricing or usage accounting.
 
-![image](https://github.com/user-attachments/assets/721fca20-01bb-4c10-9cf9-19d823bebbb0)
+Run the deselected provider-backed tests separately in Forge with an authorized provider configuration. Use the existing Compose test profile where applicable:
 
-Attaching here the required settings & screenshots on the github repo level:
-
-Step 1: Within the repo, press the "Settings" tab
-
-Step 2: Create a new environment named "tests" (all lowercase)
-
-Step 3: Click into the "tests" environment & add environment secrets of ```OPENAI_API_KEY``` & ```TAVILY_API_KEY```
-
-Get the keys from here:
-
-https://app.tavily.com/sign-in
-
-https://platform.openai.com/api-keys
-
-
-![Screen Shot 2024-07-28 at 9 00 19](https://github.com/user-attachments/assets/7cd341c6-d8d4-461f-ab5e-325abc9fe509)
-![Screen Shot 2024-07-28 at 9 02 55](https://github.com/user-attachments/assets/a3744f01-06a6-4c9d-8aa0-1fc742d3e866)
-
-If configured correctly, here's what the Github action should look like when opening a new PR or committing to an open PR:
-
-![Screen Shot 2024-07-28 at 8 57 02](https://github.com/user-attachments/assets/30dbc668-4e6a-4b3b-a02e-dc859fc9bd3d)
+```bash
+docker compose --profile test run --rm gpt-researcher-tests
+```
